@@ -6,6 +6,8 @@ import 'package:shared_preferences_android/shared_preferences_android.dart';
 import 'package:traccar_client_sdk/traccar_client_sdk.dart';
 
 class Preferences {
+  static const String institutionalServerUrl = 'http://gpsloc.lapaz.bo:8082/';
+
   static Future<void>? _initFuture;
   static late SharedPreferencesWithCache instance;
 
@@ -47,12 +49,17 @@ class Preferences {
     }
     if (instance.getString(id) == null) {
       await instance.setString(id, (Random().nextInt(90000000) + 10000000).toString());
-      await instance.setString(url, 'http://demo.traccar.org:5055');
-      await instance.setString(accuracy, 'medium');
-      await instance.setInt(interval, 300);
-      await instance.setInt(distance, 75);
+      await instance.setString(url, institutionalServerUrl);
+      await instance.setString(accuracy, 'highest');
+      await instance.setInt(interval, 10);
+      await instance.setInt(distance, 0);
+      await instance.setBool(wakelock, true);
       await instance.setBool(buffer, true);
-      await instance.setBool(stopDetection, true);
+      await instance.setBool(stopDetection, false);
+    }
+    const institutionalIntervals = {10, 20, 30, 40, 50, 60};
+    if (!institutionalIntervals.contains(instance.getInt(interval))) {
+      await instance.setInt(interval, 10);
     }
   }
 
@@ -67,13 +74,13 @@ class Preferences {
           'low' => Accuracy.low,
           _ => Accuracy.medium,
         },
-        distanceMeters: instance.getInt(distance) ?? 75,
-        intervalSeconds: instance.getInt(interval) ?? 300,
+        distanceMeters: 0,
+        intervalSeconds: instance.getInt(interval) ?? 10,
         angleDegrees: instance.getInt(angle) ?? 0,
         heartbeatIntervalSeconds: instance.getInt(heartbeat) ?? 0,
-        stopDetection: instance.getBool(stopDetection) ?? true,
+        stopDetection: false,
       ),
-      wakeLock: instance.getBool(wakelock) ?? false,
+      wakeLock: Platform.isAndroid,
       buffer: instance.getBool(buffer) ?? true,
       preferPlatformProviders: instance.getBool(preferPlatformProviders) ?? false,
     );

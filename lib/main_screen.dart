@@ -3,11 +3,12 @@ import 'dart:io';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:traccar_client/main.dart';
-import 'package:traccar_client/password_service.dart';
-import 'package:traccar_client/preferences.dart';
+import 'package:gps_tic_client/main.dart';
+import 'package:gps_tic_client/password_service.dart';
+import 'package:gps_tic_client/preferences.dart';
 
 import 'geolocation_service.dart';
+import 'institutional_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'settings_screen.dart';
 import 'status_screen.dart';
@@ -177,16 +178,61 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Traccar Client'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+        title: const Column(
           children: [
-            _buildTrackingCard(),
-            const SizedBox(height: 16),
-            _buildSettingsCard(),
+            Text(
+              'GPS cliente',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            Text(
+              'TIC SETRAM',
+              style: TextStyle(fontSize: 12, letterSpacing: 1.6),
+            ),
           ],
+        ),
+      ),
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x14071426), Colors.transparent],
+          ),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                decoration: BoxDecoration(
+                  color: InstitutionalColors.navy,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: InstitutionalColors.gold, width: 1.2),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.location_on, color: InstitutionalColors.goldLight, size: 34),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Sistema institucional de seguimiento GPS',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildTrackingCard(),
+              const SizedBox(height: 16),
+              _buildSettingsCard(),
+            ],
+          ),
         ),
       ),
     );

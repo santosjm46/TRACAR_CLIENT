@@ -3,7 +3,7 @@ import 'dart:io';
 const appName = 'ACME Client';
 const packageId = 'com.acme.client';
 const version = '1.0.0+1';
-const url = "https://example.com";
+const url = "http://gpsloc.lapaz.bo:8082/";
 final iconPath = '${Platform.environment['HOME']}/Downloads/icon.png';
 
 const keystoreFilePath = 'android/android.keystore';

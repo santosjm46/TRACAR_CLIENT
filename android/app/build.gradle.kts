@@ -18,10 +18,13 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val localProperties = Properties()
+rootProject.file("local.properties").inputStream().use { localProperties.load(it) }
+
 android {
     namespace = "org.traccar.client"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    ndkPath = "${localProperties.getProperty("sdk.dir")}/ndk/27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

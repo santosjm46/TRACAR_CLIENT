@@ -7,12 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:app_links/app_links.dart';
 import 'package:rate_my_app/rate_my_app.dart';
-import 'package:traccar_client/password_service.dart';
-import 'package:traccar_client/push_service.dart';
-import 'package:traccar_client/quick_actions.dart';
+import 'package:gps_tic_client/password_service.dart';
+import 'package:gps_tic_client/push_service.dart';
+import 'package:gps_tic_client/quick_actions.dart';
 
 import 'configuration_service.dart';
 import 'geolocation_service.dart';
+import 'institutional_theme.dart';
 import 'l10n/app_localizations.dart';
 import 'main_screen.dart';
 import 'preferences.dart';
@@ -106,18 +107,8 @@ class _MainAppState extends State<MainApp> {
       navigatorKey: navigatorKey,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-          brightness: Brightness.light,
-        ),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: institutionalTheme(Brightness.light),
+      darkTheme: institutionalTheme(Brightness.dark),
       home: Stack(
         children: const [
           QuickActionsInitializer(),

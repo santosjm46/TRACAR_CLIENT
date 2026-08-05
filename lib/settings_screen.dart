@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:traccar_client/main.dart';
-import 'package:traccar_client/password_service.dart';
-import 'package:traccar_client/qr_code_screen.dart';
+import 'package:gps_tic_client/main.dart';
+import 'package:gps_tic_client/password_service.dart';
+import 'package:gps_tic_client/qr_code_screen.dart';
 
 import 'geolocation_service.dart';
 import 'l10n/app_localizations.dart';
@@ -156,10 +156,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _buildIntervalListTile() {
+    const intervalOptions = [10, 20, 30, 40, 50, 60];
+    final currentValue = Preferences.instance.getInt(Preferences.interval) ?? 10;
+    return ListTile(
+      title: Text(AppLocalizations.of(context)!.intervalLabel),
+      subtitle: Text('$currentValue s'),
+      trailing: const Icon(Icons.timer_outlined),
+      onTap: () async {
+        final selectedInterval = await showDialog<int>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(AppLocalizations.of(context)!.intervalLabel),
+            children: intervalOptions
+                .map(
+                  (seconds) => SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, seconds),
+                    child: Text('$seconds segundos'),
+                  ),
+                )
+                .toList(),
+          ),
+        );
+        if (selectedInterval != null) {
+          await Preferences.instance.setInt(Preferences.interval, selectedInterval);
+          await GeolocationService.tracker.setConfig(Preferences.buildConfig());
+          setState(() {});
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isHighestAccuracy = Preferences.instance.getString(Preferences.accuracy) == 'highest';
-    final distance = Preferences.instance.getInt(Preferences.distance);
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.settingsTitle),
@@ -178,10 +207,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _buildListTile(AppLocalizations.of(context)!.idLabel, Preferences.id, false),
           _buildListTile(AppLocalizations.of(context)!.urlLabel, Preferences.url, false),
           _buildAccuracyListTile(),
-          _buildListTile(AppLocalizations.of(context)!.distanceLabel, Preferences.distance, true),
-          if (isHighestAccuracy || Platform.isAndroid && distance == 0)
-            _buildListTile(AppLocalizations.of(context)!.intervalLabel, Preferences.interval, true),
-          if (isHighestAccuracy)
+          _buildIntervalListTile(),
+          if (Preferences.instance.getString(Preferences.accuracy) == 'highest')
             _buildListTile(AppLocalizations.of(context)!.angleLabel, Preferences.angle, true),
           _buildListTile(AppLocalizations.of(context)!.heartbeatLabel, Preferences.heartbeat, true),
           SwitchListTile(
@@ -197,26 +224,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               value: Preferences.instance.getBool(Preferences.buffer) ?? true,
               onChanged: (value) async {
                 await Preferences.instance.setBool(Preferences.buffer, value);
-                await GeolocationService.tracker.setConfig(Preferences.buildConfig());
-                setState(() {});
-              },
-            ),
-          if (advanced && Platform.isAndroid)
-            SwitchListTile(
-              title: Text(AppLocalizations.of(context)!.wakelockLabel),
-              value: Preferences.instance.getBool(Preferences.wakelock) ?? false,
-              onChanged: (value) async {
-                await Preferences.instance.setBool(Preferences.wakelock, value);
-                await GeolocationService.tracker.setConfig(Preferences.buildConfig());
-                setState(() {});
-              },
-            ),
-          if (advanced)
-            SwitchListTile(
-              title: Text(AppLocalizations.of(context)!.stopDetectionLabel),
-              value: Preferences.instance.getBool(Preferences.stopDetection) ?? true,
-              onChanged: (value) async {
-                await Preferences.instance.setBool(Preferences.stopDetection, value);
                 await GeolocationService.tracker.setConfig(Preferences.buildConfig());
                 setState(() {});
               },
